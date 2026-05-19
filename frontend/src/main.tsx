@@ -2,6 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import './i18nConfig';
+import { FirebaseProvider } from './FirebaseContext';
+import { AuthProvider } from './AuthContext';
+import { OnboardingProvider } from './OnboardingContext';
 
 class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean, error: any}> {
   constructor(props: any) {
@@ -29,7 +33,13 @@ class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasErr
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <FirebaseProvider>
+        <AuthProvider>
+          <OnboardingProvider>
+            <App />
+          </OnboardingProvider>
+        </AuthProvider>
+      </FirebaseProvider>
     </ErrorBoundary>
   </React.StrictMode>,
 );

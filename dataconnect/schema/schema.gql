@@ -1,0 +1,48 @@
+type User @table {
+  displayName: String!
+  email: String
+  photoUrl: String
+  createdAt: Timestamp!
+}
+
+type Competition @table {
+  name: String!
+  description: String
+  startDate: Timestamp!
+  endDate: Timestamp!
+  initialVirtualBalance: Float!
+  createdAt: Timestamp!
+}
+
+type Stock @table {
+  symbol: String!
+  name: String!
+  companyName: String
+  industry: String
+  currentPrice: Float!
+  lastUpdatedAt: Timestamp!
+}
+
+type Portfolio @table {
+  user: User!
+  competition: Competition!
+  virtualBalance: Float!
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+}
+
+type Transaction @table {
+  user: User!
+  competition: Competition!
+  stock: Stock!
+  type: String!
+  quantity: Int!
+  pricePerShare: Float!
+  transactionDate: Timestamp!
+}
+
+type StockPriceHistory @table {
+  stock: Stock!
+  timestamp: Timestamp!
+  price: Float!
+}

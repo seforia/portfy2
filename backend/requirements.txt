@@ -5,7 +5,7 @@ python-multipart==0.0.20
 python-dotenv==1.0.1
 firebase-admin==6.6.0
 google-generativeai==0.8.5
-httpx==0.24.1
-httpx>=0.28.0
+httpx>=0.28.0,<0.29
+tefas-client==2.0.2
 yfinance==0.2.37
 pandas==2.2.1

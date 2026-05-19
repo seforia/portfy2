@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { TrendingUp, TrendingDown, ArrowDownUp, Loader, Wallet, BarChart3 } from 'lucide-react';
+import { TrendingUp, TrendingDown, ArrowDownUp, Loader, Wallet, BarChart3, Brain, Sparkles, X } from 'lucide-react';
+import { apiFetch } from '../api';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
@@ -28,7 +29,24 @@ export function CryptoTrade() {
   const [selectedCrypto, setSelectedCrypto] = useState<string>('BTC');
   const [tradeType, setTradeType] = useState<'BUY' | 'SELL'>('BUY');
   const [amount, setAmount] = useState<string>('');
+  const [leverage, setLeverage] = useState<number>(1);
   const [error, setError] = useState<string>('');
+  const [aiTutorial, setAiTutorial] = useState<{title: string, description: string} | null>(null);
+  const [tutLoading, setTutLoading] = useState(false);
+
+  async function showAiTutorial() {
+    setTutLoading(true);
+    try {
+      const r = await apiFetch(`${API_URL}/api/ai-tutorial`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({assetClass: 'Kripto Para', leverage})
+      });
+      if(r.ok) setAiTutorial(await r.json());
+    } finally {
+      setTutLoading(false);
+    }
+  }
 
   useEffect(() => {
     loadMarket();
@@ -41,7 +59,7 @@ export function CryptoTrade() {
 
   async function loadMarket() {
     try {
-      const res = await fetch(`${API_URL}/api/crypto/market`);
+      const res = await apiFetch(`${API_URL}/api/crypto/market`);
       const data = await res.json();
       setMarket(data.market);
       loadPortfolio();
@@ -52,7 +70,7 @@ export function CryptoTrade() {
 
   async function loadPortfolio() {
     try {
-      const res = await fetch(`${API_URL}/api/crypto/portfolio`);
+      const res = await apiFetch(`${API_URL}/api/crypto/portfolio`);
       const data = await res.json();
       setPortfolio(data);
     } catch (err) {
@@ -69,13 +87,14 @@ export function CryptoTrade() {
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/crypto/trades`, {
+      const res = await apiFetch(`${API_URL}/api/crypto/trades`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           symbol: selectedCrypto,
           side: tradeType,
           amount: parseFloat(amount),
+          leverage,
         }),
       });
 
@@ -228,6 +247,19 @@ export function CryptoTrade() {
             )}
           </div>
 
+          <div className="mb-4">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-arena-textMuted mb-1.5 flex items-center justify-between">
+              <span>Kaldıraç: {leverage}x</span>
+            </label>
+            <input type="range" min="1" max="50" step="1" className="w-full accent-arena-primary" value={leverage} onChange={e=>setLeverage(Number(e.target.value))} />
+            <div className="flex justify-between text-[10px] text-arena-textMuted mt-1 mb-2">
+              <span>1x (Spot)</span><span>50x (Çok Yüksek Risk)</span>
+            </div>
+            {leverage > 1 && amount && (
+              <p className="text-xs text-arena-primary">Tahmini Teminat (USDT): {(parseFloat(amount) / leverage).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</p>
+            )}
+          </div>
+
           {/* Error */}
           {error && (
             <div className="mb-4 rounded-lg bg-arena-dangerLight border border-arena-danger/20 p-3 text-sm text-arena-danger">
@@ -236,22 +268,37 @@ export function CryptoTrade() {
           )}
 
           {/* Submit */}
-          <button
-            onClick={handleTrade}
-            disabled={loading || !amount}
-            className={`arena-btn w-full text-sm ${
-              tradeType === 'BUY' ? 'arena-btn-success' : 'arena-btn-danger'
-            }`}
-          >
-            {loading ? (
-              <>
-                <Loader className="h-4 w-4 animate-spin" />
-                İşleniyor...
-              </>
-            ) : (
-              tradeType === 'BUY' ? 'AL' : 'SAT'
-            )}
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={handleTrade}
+              disabled={loading || !amount}
+              className={`arena-btn flex-1 text-sm ${
+                tradeType === 'BUY' ? 'arena-btn-success' : 'arena-btn-danger'
+              }`}
+            >
+              {loading ? (
+                <>
+                  <Loader className="h-4 w-4 animate-spin" />
+                  İşleniyor...
+                </>
+              ) : (
+                tradeType === 'BUY' ? 'AL' : 'SAT'
+              )}
+            </button>
+            <button type="button" onClick={showAiTutorial} className="arena-btn arena-btn-ghost !px-3" title="İşlem Hakkında Bilgi Al (AI)">
+              <Brain className={`h-5 w-5 ${tutLoading ? 'animate-pulse text-arena-primary' : 'text-arena-textSecondary'}`} />
+            </button>
+          </div>
+
+          {aiTutorial && (
+            <div className="mt-4 p-4 rounded-xl border border-violet-200 bg-violet-50 relative">
+              <button onClick={() => setAiTutorial(null)} className="absolute top-2 right-2 text-violet-400 hover:text-violet-600">
+                <X className="h-4 w-4" />
+              </button>
+              <h4 className="font-bold text-violet-800 text-sm flex items-center gap-1.5"><Sparkles className="h-4 w-4" /> {aiTutorial.title}</h4>
+              <p className="text-xs text-violet-700 mt-2 leading-relaxed">{aiTutorial.description}</p>
+            </div>
+          )}
         </div>
 
         {/* Market Prices */}
@@ -329,6 +376,19 @@ export function CryptoTrade() {
                     <td className={`text-right py-3 px-3 font-semibold ${h.pnl >= 0 ? 'text-arena-success' : 'text-arena-danger'}`}>
                       ${Math.abs(h.pnl).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
                       <span className="ml-1 text-xs">({h.pnl_pct > 0 ? '+' : ''}{h.pnl_pct.toFixed(2)}%)</span>
+                    </td>
+                    <td className="py-3 px-3 text-right">
+                      <button
+                        onClick={() => {
+                          setSelectedCrypto(h.symbol);
+                          setTradeType('SELL');
+                          // set amount as quantity * current_price
+                          setAmount(String((h.quantity * h.current_price).toFixed(2)));
+                        }}
+                        className="arena-btn text-xs !px-2 !py-1 arena-btn-ghost"
+                      >
+                        Sat
+                      </button>
                     </td>
                   </tr>
                 ))}

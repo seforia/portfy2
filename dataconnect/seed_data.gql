@@ -1,0 +1,127 @@
+mutation SeedData @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") @transaction {
+  user_insertMany(data: [
+    {
+      id: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      displayName: "Alice Smith",
+      email: "alice.smith@example.com",
+      createdAt: "2024-01-01T10:00:00Z",
+      photoUrl: "https://example.com/alice.jpg"
+    },
+    {
+      id: "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12",
+      displayName: "Bob Johnson",
+      email: "bob.johnson@example.com",
+      createdAt: "2024-01-01T10:05:00Z",
+      photoUrl: "https://example.com/bob.jpg"
+    }
+  ])
+  competition_insertMany(data: [
+    {
+      id: "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13",
+      name: "Spring Stock Challenge",
+      description: "A friendly competition to test your stock trading skills.",
+      startDate: "2024-03-01T09:00:00Z",
+      endDate: "2024-03-31T17:00:00Z",
+      initialVirtualBalance: 100000.00,
+      createdAt: "2024-02-15T12:00:00Z"
+    },
+    {
+      id: "d0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14",
+      name: "Summer Investment League",
+      description: "Compete to grow your virtual portfolio over the summer.",
+      startDate: "2024-06-01T09:00:00Z",
+      endDate: "2024-08-31T17:00:00Z",
+      initialVirtualBalance: 50000.00,
+      createdAt: "2024-05-10T10:00:00Z"
+    }
+  ])
+  stock_insertMany(data: [
+    {
+      id: "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a15",
+      symbol: "AAPL",
+      name: "Apple Inc.",
+      companyName: "Apple Inc.",
+      industry: "Technology",
+      currentPrice: 175.00,
+      lastUpdatedAt: "2024-03-01T09:30:00Z"
+    },
+    {
+      id: "f0eebc99-9c0b-4ef8-bb6d-6bb9bd380a16",
+      symbol: "GOOG",
+      name: "Alphabet Inc. (GOOGL)",
+      companyName: "Alphabet Inc.",
+      industry: "Technology",
+      currentPrice: 135.00,
+      lastUpdatedAt: "2024-03-01T09:30:00Z"
+    },
+    {
+      id: "g0eebc99-9c0b-4ef8-bb6d-6bb9bd380a17",
+      symbol: "MSFT",
+      name: "Microsoft Corp.",
+      companyName: "Microsoft Corp.",
+      industry: "Technology",
+      currentPrice: 280.00,
+      lastUpdatedAt: "2024-03-01T09:30:00Z"
+    }
+  ])
+  portfolio_insertMany(data: [
+    {
+      id: "h0eebc99-9c0b-4ef8-bb6d-6bb9bd380a18",
+      userId: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      competitionId: "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13",
+      virtualBalance: 100000.00,
+      createdAt: "2024-03-01T09:00:00Z",
+      updatedAt: "2024-03-01T09:00:00Z"
+    },
+    {
+      id: "i0eebc99-9c0b-4ef8-bb6d-6bb9bd380a19",
+      userId: "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12",
+      competitionId: "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13",
+      virtualBalance: 100000.00,
+      createdAt: "2024-03-01T09:00:00Z",
+      updatedAt: "2024-03-01T09:00:00Z"
+    }
+  ])
+  transaction_insertMany(data: [
+    {
+      id: "j0eebc99-9c0b-4ef8-bb6d-6bb9bd380a20",
+      userId: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      competitionId: "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13",
+      stockId: "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a15",
+      type: "BUY",
+      quantity: 10,
+      pricePerShare: 175.00,
+      transactionDate: "2024-03-01T10:00:00Z"
+    },
+    {
+      id: "k0eebc99-9c0b-4ef8-bb6d-6bb9bd380a21",
+      userId: "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12",
+      competitionId: "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13",
+      stockId: "f0eebc99-9c0b-4ef8-bb6d-6bb9bd380a16",
+      type: "BUY",
+      quantity: 15,
+      pricePerShare: 135.00,
+      transactionDate: "2024-03-01T10:05:00Z"
+    }
+  ])
+  stockPriceHistory_insertMany(data: [
+    {
+      id: "l0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22",
+      stockId: "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a15",
+      timestamp: "2024-03-01T09:30:00Z",
+      price: 175.00
+    },
+    {
+      id: "m0eebc99-9c0b-4ef8-bb6d-6bb9bd380a23",
+      stockId: "e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a15",
+      timestamp: "2024-03-01T10:00:00Z",
+      price: 175.50
+    },
+    {
+      id: "n0eebc99-9c0b-4ef8-bb6d-6bb9bd380a24",
+      stockId: "f0eebc99-9c0b-4ef8-bb6d-6bb9bd380a16",
+      timestamp: "2024-03-01T09:30:00Z",
+      price: 135.00
+    }
+  ])
+}

@@ -21,7 +21,7 @@ def _clean(value: str | None) -> str | None:
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str | None = _clean(os.getenv('GEMINI_API_KEY'))
-    gemini_model: str = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash')
+    gemini_model: str = os.getenv('GEMINI_MODEL', 'gemini-flash-lite-latest')
     firebase_project_id: str | None = _clean(os.getenv('FIREBASE_PROJECT_ID'))
     firebase_client_email: str | None = _clean(os.getenv('FIREBASE_CLIENT_EMAIL'))
     firebase_private_key: str | None = _clean(os.getenv('FIREBASE_PRIVATE_KEY'))
