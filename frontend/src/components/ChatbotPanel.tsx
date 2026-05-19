@@ -4,7 +4,7 @@ import { Send, Loader } from 'lucide-react';
 import { useOnboarding } from '../OnboardingContext';
 import { apiFetch } from '../api';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL;
 
 interface Message {
   id: string;

@@ -8,7 +8,7 @@ import { apiFetch } from '../api';
 import { useOnboarding } from '../OnboardingContext';
 import type { NavPage } from './Sidebar';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL;
 const COACH_AVATAR_IMG_CLASS = 'h-full w-full scale-[2.45] object-cover object-center';
 const CHAT_ICON_BY_PAGE: Record<NavPage, string> = {
   dashboard: img2,

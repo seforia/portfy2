@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { TrendingUp, TrendingDown, ArrowDownUp, Loader, Wallet, BarChart3, Brain, Sparkles, X } from 'lucide-react';
 import { apiFetch } from '../api';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_API_URL;
 
 interface Crypto {
   symbol: string;

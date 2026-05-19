@@ -19,6 +19,7 @@ from .services.gemini import build_ai_agent_trading_plan, build_ai_coach_report,
 from .settings import settings
 from .services.coach_engine import build_professional_coach_report, chat_with_coach, get_appropriate_disclaimer, log_coach_interaction
 from .services.binance import get_crypto_prices
+from .services.cache import load_cache, save_cache
 from .services.bist import (
     BIST30_LIKE,
     bootstrap_market_rows,
@@ -36,6 +37,10 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(na
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title='BISTMind AI API', version='0.1.0')
+
+@app.get('/')
+def root() -> dict[str, str]:
+    return {"status": "ok", "app": "BorsaArena API"}
 
 app.add_middleware(
     CORSMiddleware,
@@ -1788,6 +1793,9 @@ def build_leaderboard_rows(
 
 
 def build_dashboard(sess: dict[str, Any], session_id: str) -> dict:
+        # Try to build live dashboard; on failure return last cached dashboard for session
+        try:
+            holdings_out = []
     holdings_out = []
     portfolio_value = float(sess['cash'])
     sector_weights = Counter()
@@ -1866,7 +1874,7 @@ def build_dashboard(sess: dict[str, Any], session_id: str) -> dict:
         'lastError': ai_autopilot_state.get('error'),
     }
 
-    return {
+        result = {
         'sessionId': session_id,
         'displayName': dname,
         'marketMeta': mm,
@@ -1924,7 +1932,53 @@ def build_dashboard(sess: dict[str, Any], session_id: str) -> dict:
         },
         'suitability': sess.get('suitability'),
         'disclaimer': 'Bu platform yatırım tavsiyesi vermez. Yalnızca eğitim ve davranışsal farkındalık amaçlıdır.',
-    }
+        # persist last successful dashboard snapshot for this session
+        try:
+            save_cache(f'dashboard_{session_id}', result)
+        except Exception:
+            pass
+        return result
+    except Exception:
+        cached = load_cache(f'dashboard_{session_id}')
+        if cached:
+            return cached
+        raise
+    warnings: list[str] = []
+    try:
+        rows, meta = bootstrap_market_rows()
+        us_rows, us_meta = fetch_nasdaq_rows()
+        market.clear()
+        market.update(rows)
+        market.update(us_rows)
+        try:
+            extra_counts = _merge_additional_assets_into_market(market)
+        except Exception as exc:
+            warnings.append(f'External asset merge failed: {exc}')
+            extra_counts = {}
+
+        market_meta = _with_market_update_meta({
+            **(meta or {}),
+            'bist': meta,
+            'nasdaq': us_meta,
+            'extras': extra_counts,
+            'symbolCount': len(market),
+            'liveQuotes': int((meta or {}).get('liveQuotes', 0)) + int((us_meta or {}).get('liveQuotes', 0)) + int(extra_counts.get('crypto', 0) if isinstance(extra_counts, dict) else 0) + int(extra_counts.get('commodities', 0) if isinstance(extra_counts, dict) else 0) + int(extra_counts.get('warrants', 0) if isinstance(extra_counts, dict) else 0) + int(extra_counts.get('funds', 0) if isinstance(extra_counts, dict) else 0),
+        })
+
+        # persist successful market snapshot
+        try:
+            save_cache('market', {'market': market, 'market_meta': market_meta})
+        except Exception:
+            pass
+
+        return {'success': True, 'data': {'updated': len(market), **market_meta}, 'warnings': warnings}
+    except Exception as exc:
+        # on failure, try to return last cached market
+        warnings.append(str(exc))
+        cached = load_cache('market')
+        if cached:
+            return {'success': True, 'data': {'cached': True, **cached.get('market_meta', {}) , 'market_count': len(cached.get('market', {}))}, 'warnings': warnings}
+        return {'success': False, 'data': {}, 'warnings': warnings}
 
 
 def build_portfolio_series(sess: dict[str, Any], portfolio_value: float) -> list[dict]:
@@ -2050,9 +2104,10 @@ def detect_emotion_tag(side: str, symbol: str, quantity: int) -> str:
 @app.get('/api/crypto/market')
 def get_crypto_market() -> dict:
     """Canlı kripto fiyatlarını al"""
-    prices = get_crypto_prices()
-    return {
-        'market': [
+    warnings: list[str] = []
+    try:
+        prices = get_crypto_prices()
+        market_list = [
             {
                 'symbol': symbol,
                 'name': price_data['name'],
@@ -2060,10 +2115,20 @@ def get_crypto_market() -> dict:
                 'change_24h': round(price_data['change_24h'], 2),
                 'market_cap': int(price_data['market_cap']),
             }
-            for symbol, price_data in prices.items()
-        ],
-        'usdt': crypto_state['usdt'],
-    }
+            for symbol, price_data in (prices or {}).items()
+        ]
+        # persist last successful crypto snapshot
+        try:
+            save_cache('crypto_prices_snapshot', {'market': market_list, 'usdt': crypto_state['usdt']})
+        except Exception:
+            pass
+        return {'success': True, 'data': {'market': market_list, 'usdt': crypto_state['usdt']}, 'warnings': warnings}
+    except Exception as exc:
+        warnings.append(str(exc))
+        cached = load_cache('crypto_prices_snapshot')
+        if cached:
+            return {'success': True, 'data': cached, 'warnings': warnings}
+        return {'success': False, 'data': {'market': [], 'usdt': crypto_state['usdt']}, 'warnings': warnings}
 
 
 @app.post('/api/crypto/trades')

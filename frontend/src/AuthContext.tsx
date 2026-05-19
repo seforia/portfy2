@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const initSession = useCallback(async (token: string, displayName: string) => {
-    const r = await apiFetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/session/display-name`, {
+    const r = await apiFetch(`${import.meta.env.VITE_API_URL}/api/session/display-name`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const token = getAuthToken();
     if (token) {
-      apiFetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/auth/me`, {
+      apiFetch(`${import.meta.env.VITE_API_URL}/api/auth/me`, {
         headers: { 'X-Auth-Token': token },
       })
         .then(r => r.ok ? r.json() : null)
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const r = await apiFetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/auth/login`, {
+    const r = await apiFetch(`${import.meta.env.VITE_API_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionId(firebaseUser.uid);
 
     try {
-      const r = await apiFetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/session/display-name`, {
+      const r = await apiFetch(`${import.meta.env.VITE_API_URL}/api/session/display-name`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -108,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (email: string, password: string, displayName: string) => {
-    const r = await apiFetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/auth/register`, {
+    const r = await apiFetch(`${import.meta.env.VITE_API_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, displayName }),
@@ -122,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const token = getAuthToken();
     if (token) {
-      await apiFetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/auth/logout`, {
+      await apiFetch(`${import.meta.env.VITE_API_URL}/api/auth/logout`, {
         method: 'POST',
         headers: { 'X-Auth-Token': token },
       });
@@ -135,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const guestLogin = useCallback(async () => {
     clearAuthToken();
     const displayName = 'Misafir_' + Math.random().toString(36).substring(7);
-    const r = await apiFetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/api/session/display-name`, {
+    const r = await apiFetch(`${import.meta.env.VITE_API_URL}/api/session/display-name`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ displayName, initialCash: 100000, isGuest: true }),

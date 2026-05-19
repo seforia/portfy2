@@ -19,7 +19,7 @@ import {
 import { apiFetch } from '../api';
 import { Panel } from './DashboardPanels';
 
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL;
 const LESSON_STORAGE_KEY = 'borsaarena_academy_progress_v1';
 const QUIZ_STORAGE_KEY = 'borsaarena_academy_quiz_v1';
 const PASS_SCORE = 70;
@@ -473,7 +473,7 @@ export function Academy() {
         setCompleted(new Set(ids));
         saveLocalProgress(ids);
       } catch {
-        if (!cancelled) setStatus('Sunucuya ulasilamadi; ilerleme bu tarayicida saklaniyor.');
+        if (!cancelled) setStatus('Veriler geçici olarak alınamadı. Lütfen birazdan tekrar deneyin.');
       }
     })();
     return () => {

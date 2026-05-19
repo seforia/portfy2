@@ -20,7 +20,7 @@ import { LoginScreen } from './components/LoginScreen';
 import { useAuth } from './AuthContext';
 import type { AiCoachPortfolioResponse, DashboardData, FundRow, Holding, ManualCoachReport, ProfileName, StockItem } from './types';
 
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL;
 const cur = new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
 const cur2 = new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2});
 const num = new Intl.NumberFormat('tr-TR');
@@ -243,10 +243,10 @@ function App() {
       if(!r.ok) throw 0;
       setData(await r.json());
       setMsg('Canlı piyasa verileri yüklendi.');
-    } catch { 
+    } catch {
       // Sunucu kapalıysa veya hata verdiyse
-      setData(mockDashboard); 
-      setMsg('Bağlantı hatası: Sunucuya ulaşılamadı. Demo veriler gösteriliyor.'); 
+      setData(mockDashboard);
+      setMsg('Veriler geçici olarak alınamadı. Lütfen birazdan tekrar deneyin.');
     }
     finally { setLoading(false); }
   }

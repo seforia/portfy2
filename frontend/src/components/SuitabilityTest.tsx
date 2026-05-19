@@ -4,7 +4,7 @@ import { ShieldCheck, ClipboardCheck, AlertTriangle, RefreshCw, ArrowLeft } from
 import { Panel } from './DashboardPanels';
 import type { SuitabilityQuestion, SuitabilityResult, DashboardData } from '../types';
 
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL;
 
 type SuitabilityTestProps = {
   data?: DashboardData;
@@ -50,7 +50,7 @@ export function SuitabilityTest({ data, onBack }: SuitabilityTestProps) {
       if (!r.ok) throw new Error('Sorular yüklenemedi');
       setQuestions(await r.json());
     } catch {
-      setError('Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.');
+      setError('Veriler geçici olarak alınamadı. Lütfen birazdan tekrar deneyin.');
     } finally {
       setLoading(false);
     }
