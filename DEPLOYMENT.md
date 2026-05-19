@@ -21,13 +21,26 @@ Bu proje iki parcadan olusur:
 ## 2. GitHub Pages'i ac
 
 1. GitHub reposunda **Settings > Pages** sayfasina git.
-2. **Build and deployment > Source** alanini **GitHub Actions** yap.
-3. **Settings > Secrets and variables > Actions > Variables** altinda yeni variable ekle:
+2. **Build and deployment > Source** alanini **Deploy from a branch** yap.
+3. Branch olarak `main`, folder olarak `/docs` sec.
+4. Kaydet. GitHub Pages siteyi su statik build'den yayinlar: `docs/`.
+
+> Not: GitHub Actions workflow'u da hazir; fakat hesapta billing kilidi varsa Actions runner baslamaz. Billing kilidi kalkinca **Actions > Deploy frontend to GitHub Pages > Run workflow** ile manuel calistirabilirsin.
+
+## 3. Backend URL'i
+
+`docs/` build'i su backend URL'i ile derlendi:
+
+```text
+https://borsaarena-api.onrender.com
+```
+
+Render servis adini degistirirsen frontend'i tekrar build edip `docs/` klasorunu push etmek gerekir. GitHub Actions tekrar aktif olursa bunun yerine **Settings > Secrets and variables > Actions > Variables** altinda yeni variable ekle:
+
    - Name: `VITE_API_URL`
    - Value: Render backend URL'i, ornek `https://borsaarena-api.onrender.com`
-4. `main` branch'e push yapildiginda frontend otomatik yayinlanir.
 
-## 3. Canli URL
+## 4. Canli URL
 
 GitHub Pages URL'i su formda olur:
 
@@ -35,4 +48,4 @@ GitHub Pages URL'i su formda olur:
 https://gecekodu.github.io/hackathonBistArena/
 ```
 
-Backend URL'i degisirse sadece GitHub Actions variable'i olan `VITE_API_URL` degerini guncelleyip workflow'u tekrar calistir.
+Backend URL'i degisirse `VITE_API_URL` degeriyle yeniden build al.
