@@ -1793,145 +1793,146 @@ def build_leaderboard_rows(
 
 
 def build_dashboard(sess: dict[str, Any], session_id: str) -> dict:
-        # Try to build live dashboard; on failure return last cached dashboard for session
-        try:
-            holdings_out = []
-    holdings_out = []
-    portfolio_value = float(sess['cash'])
-    sector_weights = Counter()
+    # Try to build live dashboard; on failure return last cached dashboard for session
+    try:
+        holdings_out = []
+        portfolio_value = float(sess['cash'])
+        sector_weights = Counter()
+    
+        for symbol, position in sess['holdings'].items():
+            if symbol not in market:
+                continue
+            price = market[symbol]['price']
+            value = position['quantity'] * price
+            pnl = (price - position['average_cost']) * position['quantity']
+            cost_basis = position['quantity'] * position['average_cost']
+            chg = market[symbol].get('change_pct')
+            pnl_pct = (pnl / cost_basis * 100) if cost_basis else 0.0
+            portfolio_value += value
+            holdings_out.append(
+                {
+                    'symbol': symbol,
+                    'quantity': position['quantity'],
+                    'average_cost': round(position['average_cost'], 2),
+                    'current_price': price,
+                    'value': round(value, 2),
+                    'pnl': round(pnl, 2),
+                    'pnl_pct': round(pnl_pct, 2),
+                    'cost_basis': round(cost_basis, 2),
+                    'sector': market[symbol]['sector'],
+                    'day_change_pct': round(float(chg), 2) if isinstance(chg, (int, float)) else None,
+                    'weight_pct': None,
+                }
+            )
+            holdings_out[-1]['asset_class'] = market[symbol].get('asset_class', 'equity')
+            holdings_out[-1]['exchange'] = market[symbol].get('exchange', 'BIST')
+            sector_weights[market[symbol]['sector']] += value
 
-    for symbol, position in sess['holdings'].items():
-        if symbol not in market:
-            continue
-        price = market[symbol]['price']
-        value = position['quantity'] * price
-        pnl = (price - position['average_cost']) * position['quantity']
-        cost_basis = position['quantity'] * position['average_cost']
-        chg = market[symbol].get('change_pct')
-        pnl_pct = (pnl / cost_basis * 100) if cost_basis else 0.0
-        portfolio_value += value
-        holdings_out.append(
-            {
-                'symbol': symbol,
-                'quantity': position['quantity'],
-                'average_cost': round(position['average_cost'], 2),
-                'current_price': price,
-                'value': round(value, 2),
-                'pnl': round(pnl, 2),
-                'pnl_pct': round(pnl_pct, 2),
-                'cost_basis': round(cost_basis, 2),
-                'sector': market[symbol]['sector'],
-                'day_change_pct': round(float(chg), 2) if isinstance(chg, (int, float)) else None,
-                'weight_pct': None,
-            }
+        holdings_out.sort(key=lambda item: item['value'], reverse=True)
+        if portfolio_value > 0:
+            for row in holdings_out:
+                row['weight_pct'] = round((row['value'] / portfolio_value) * 100, 2)
+
+        insight_data = analyze_behavior(
+            sess['trades'], holdings_out, sector_weights, portfolio_value, float(sess['cash'])
         )
-        holdings_out[-1]['asset_class'] = market[symbol].get('asset_class', 'equity')
-        holdings_out[-1]['exchange'] = market[symbol].get('exchange', 'BIST')
-        sector_weights[market[symbol]['sector']] += value
+        
+        # Profesyonel koç raporu
+        coach_context = {
+            'trades': sess['trades'],
+            'holdings': holdings_out,
+            'portfolioValue': portfolio_value,
+            'cash': float(sess['cash']),
+            'metrics': {
+                'riskScore': insight_data['riskScore'],
+                'disciplineScore': insight_data['disciplineScore'],
+                'diversificationScore': insight_data['diversificationScore'],
+                'patienceScore': insight_data['patienceScore'],
+            },
+        }
+        
+        professional_report = build_professional_coach_report(coach_context)
+        
+        insight_data['coach']['summary'] = professional_report['summary']
+        insight_data['coach']['warnings'] = professional_report['warnings']
+        insight_data['coach']['focus'] = professional_report.get('focus', '')
 
-    holdings_out.sort(key=lambda item: item['value'], reverse=True)
-    if portfolio_value > 0:
-        for row in holdings_out:
-            row['weight_pct'] = round((row['value'] / portfolio_value) * 100, 2)
+        ai_pv, ai_pnl, ai_ret = _compute_ai_agent_totals()
+        init_c = sess.get('initial_cash', INITIAL_CASH)
+        user_ret_pct = (portfolio_value - init_c) / init_c * 100 if init_c else 0.0
+        last_ai_note = (ai_agent_state.get('last_analysis') or '')[:240]
+        dname = session_display_names.get(session_id)
+        leaderboard = build_leaderboard_rows(
+            session_id, user_ret_pct, insight_data['disciplineScore'], dname
+        )
 
-    insight_data = analyze_behavior(
-        sess['trades'], holdings_out, sector_weights, portfolio_value, float(sess['cash'])
-    )
-    
-    # Profesyonel koç raporu
-    coach_context = {
-        'trades': sess['trades'],
-        'holdings': holdings_out,
-        'portfolioValue': portfolio_value,
-        'cash': float(sess['cash']),
-        'metrics': {
-            'riskScore': insight_data['riskScore'],
-            'disciplineScore': insight_data['disciplineScore'],
-            'diversificationScore': insight_data['diversificationScore'],
-            'patienceScore': insight_data['patienceScore'],
-        },
-    }
-    
-    professional_report = build_professional_coach_report(coach_context)
-    
-    insight_data['coach']['summary'] = professional_report['summary']
-    insight_data['coach']['warnings'] = professional_report['warnings']
-    insight_data['coach']['focus'] = professional_report.get('focus', '')
-
-    ai_pv, ai_pnl, ai_ret = _compute_ai_agent_totals()
-    init_c = sess.get('initial_cash', INITIAL_CASH)
-    user_ret_pct = (portfolio_value - init_c) / init_c * 100 if init_c else 0.0
-    last_ai_note = (ai_agent_state.get('last_analysis') or '')[:240]
-    dname = session_display_names.get(session_id)
-    leaderboard = build_leaderboard_rows(
-        session_id, user_ret_pct, insight_data['disciplineScore'], dname
-    )
-
-    mm = dict(market_meta) if market_meta else {}
-    mm['aiAutopilot'] = {
-        'intervalSec': 180,
-        'lastTick': ai_autopilot_state.get('last_tick'),
-        'lastError': ai_autopilot_state.get('error'),
-    }
+        mm = dict(market_meta) if market_meta else {}
+        mm['aiAutopilot'] = {
+            'intervalSec': 180,
+            'lastTick': ai_autopilot_state.get('last_tick'),
+            'lastError': ai_autopilot_state.get('error'),
+        }
 
         result = {
-        'sessionId': session_id,
-        'displayName': dname,
-        'marketMeta': mm,
-        'market': [
-            {
-                'symbol': symbol,
-                'name': item['name'],
-                'exchange': item.get('exchange', 'BIST'),
-                'sector': item['sector'],
-                'price': item['price'],
-                'changePct': item.get('change_pct'),
-                'dayVolume': item.get('volume_label') or '—',
-                'volume_tl': item.get('volume_tl', 0),
-                'high': item.get('high'),
-                'low': item.get('low'),
-                'open': item.get('open'),
-                'bid': item.get('bid'),
-                'ask': item.get('ask'),
-                'prev_close': item.get('prev_close'),
-                'asset_class': item.get('asset_class', 'equity'),
-                'updateTime': item.get('update_time') or None,
-            }
-            for symbol, item in market.items()
-        ],
-        'rates': get_rates(),
-        'rateChanges24h': get_rate_changes_24h(),
-        'marketSummary': fetch_market_summary(),
-        'holdings': holdings_out,
-        'trades': list(sess['trades'])[:8],
-        'leaderboard': leaderboard,
-        'insights': insight_data['insights'],
-        'coach': insight_data['coach'],
-        'profile': insight_data['profile'],
-        'portfolioValue': round(portfolio_value, 2),
-        'cash': round(float(sess['cash']), 2),
-        'pnl': round(portfolio_value - sess.get('initial_cash', INITIAL_CASH), 2),
-        'portfolioSeries': build_portfolio_series(sess, portfolio_value),
-        'performanceSeries': [
-            {'label': 'Disiplin', 'value': insight_data['disciplineScore']},
-            {'label': 'Risk', 'value': insight_data['riskScore']},
-            {'label': 'Denge', 'value': insight_data['diversificationScore']},
-            {'label': 'Sabır', 'value': insight_data['patienceScore']},
-        ],
-        'integrations': {
-            'gemini': get_gemini_status(),
-            'firebase': get_firebase_status(),
-        },
-        'aiCoach': {
-            'portfolioValue': round(ai_pv, 2),
-            'pnl': round(ai_pnl, 2),
-            'returnPct': round(ai_ret, 2),
-            'cash': round(float(ai_agent_state['cash']), 2),
-            'lastAnalysis': last_ai_note,
-            'lastPlanSource': ai_agent_state.get('last_plan_source') or 'demo',
-        },
-        'suitability': sess.get('suitability'),
-        'disclaimer': 'Bu platform yatırım tavsiyesi vermez. Yalnızca eğitim ve davranışsal farkındalık amaçlıdır.',
+            'sessionId': session_id,
+            'displayName': dname,
+            'marketMeta': mm,
+            'market': [
+                {
+                    'symbol': symbol,
+                    'name': item['name'],
+                    'exchange': item.get('exchange', 'BIST'),
+                    'sector': item['sector'],
+                    'price': item['price'],
+                    'changePct': item.get('change_pct'),
+                    'dayVolume': item.get('volume_label') or '—',
+                    'volume_tl': item.get('volume_tl', 0),
+                    'high': item.get('high'),
+                    'low': item.get('low'),
+                    'open': item.get('open'),
+                    'bid': item.get('bid'),
+                    'ask': item.get('ask'),
+                    'prev_close': item.get('prev_close'),
+                    'asset_class': item.get('asset_class', 'equity'),
+                    'updateTime': item.get('update_time') or None,
+                }
+                for symbol, item in market.items()
+            ],
+            'rates': get_rates(),
+            'rateChanges24h': get_rate_changes_24h(),
+            'marketSummary': fetch_market_summary(),
+            'holdings': holdings_out,
+            'trades': list(sess['trades'])[:8],
+            'leaderboard': leaderboard,
+            'insights': insight_data['insights'],
+            'coach': insight_data['coach'],
+            'profile': insight_data['profile'],
+            'portfolioValue': round(portfolio_value, 2),
+            'cash': round(float(sess['cash']), 2),
+            'pnl': round(portfolio_value - sess.get('initial_cash', INITIAL_CASH), 2),
+            'portfolioSeries': build_portfolio_series(sess, portfolio_value),
+            'performanceSeries': [
+                {'label': 'Disiplin', 'value': insight_data['disciplineScore']},
+                {'label': 'Risk', 'value': insight_data['riskScore']},
+                {'label': 'Denge', 'value': insight_data['diversificationScore']},
+                {'label': 'Sabır', 'value': insight_data['patienceScore']},
+            ],
+            'integrations': {
+                'gemini': get_gemini_status(),
+                'firebase': get_firebase_status(),
+            },
+            'aiCoach': {
+                'portfolioValue': round(ai_pv, 2),
+                'pnl': round(ai_pnl, 2),
+                'returnPct': round(ai_ret, 2),
+                'cash': round(float(ai_agent_state['cash']), 2),
+                'lastAnalysis': last_ai_note,
+                'lastPlanSource': ai_agent_state.get('last_plan_source') or 'demo',
+            },
+            'suitability': sess.get('suitability'),
+            'disclaimer': 'Bu platform yatırım tavsiyesi vermez. Yalnızca eğitim ve davranışsal farkındalık amaçlıdır.',
+        }
+
         # persist last successful dashboard snapshot for this session
         try:
             save_cache(f'dashboard_{session_id}', result)
