@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { 
   initializeApp, 
-  FirebaseApp 
+  FirebaseApp,
+  getApp,
+  getApps
 } from 'firebase/app';
 import { 
   getAuth, 
@@ -40,11 +42,6 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (import.meta.env.VITE_ENABLE_FIREBASE !== 'true') {
-      setLoading(false);
-      return;
-    }
-
     const firebaseConfig = {
       apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
       authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -54,26 +51,30 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       appId: import.meta.env.VITE_FIREBASE_APP_ID,
     };
 
-    if (Object.values(firebaseConfig).every(val => val)) {
-      const firebaseApp = initializeApp(firebaseConfig);
-      const firebaseAuth = getAuth(firebaseApp);
-      const firebaseDb = getFirestore(firebaseApp);
+    const firebaseExplicitlyDisabled = import.meta.env.VITE_ENABLE_FIREBASE === 'false';
+    const firebaseConfigured = Object.values(firebaseConfig).every(val => val);
 
-      setPersistence(firebaseAuth, browserLocalPersistence);
-
-      setApp(firebaseApp);
-      setAuth(firebaseAuth);
-      setDb(firebaseDb);
-
-      const unsubscribe = onAuthStateChanged(firebaseAuth, (currentUser) => {
-        setUser(currentUser);
-        setLoading(false);
-      });
-
-      return () => unsubscribe();
-    } else {
+    if (firebaseExplicitlyDisabled || !firebaseConfigured) {
       setLoading(false);
+      return;
     }
+
+    const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const firebaseAuth = getAuth(firebaseApp);
+    const firebaseDb = getFirestore(firebaseApp);
+
+    setPersistence(firebaseAuth, browserLocalPersistence);
+
+    setApp(firebaseApp);
+    setAuth(firebaseAuth);
+    setDb(firebaseDb);
+
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   const logout = async () => {
