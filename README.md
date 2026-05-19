@@ -1,6 +1,17 @@
 # BISTMind AI
 
-BISTMind AI, BIST yatırımcıları için davranışsal finans koçu içeren AI destekli sanal trading platformudur.
+BISTMind AI, Borsa İstanbul odaklı bir sanal trading ve yatırım eğitimi platformudur. Kullanıcıya gerçek piyasa verilerini, demo işlem simülasyonunu, AI destekli koç yorumlarını ve temel finans eğitimini tek bir arayüzde sunar.
+
+Projede amaç doğrudan al-sat tavsiyesi vermek değil, yatırım davranışını analiz etmek ve daha bilinçli karar alma alışkanlığı kazandırmaktır. Sistem; risk, disiplin, çeşitlendirme ve sabır gibi davranışsal metrikleri takip eder, kullanıcıya anlaşılır uyarılar üretir ve gerektiğinde demo modda çalışarak güvenli bir deneyim sağlar.
+
+Kısaca proje şu parçaları birleştirir:
+
+- React tabanlı bir frontend dashboard
+- FastAPI ile çalışan bir backend servis katmanı
+- AI koç sohbeti ve portföy analizi
+- BIST, NASDAQ, kripto, fon, varant, emtia ve VİOP veri akışları
+- Firebase ve oturum yönetimi desteği
+- Öğrenme modülü ve uygunluk testi
 
 ## Yapı
 
