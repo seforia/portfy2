@@ -1,0 +1,45 @@
+# 1. Query for all public competitions
+query ListPublicCompetitions @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public as it only lists public competitions.") {
+  competitions(where: {startDate: {le_expr: "request.time"}}) {
+    id
+    name
+    description
+    startDate
+    endDate
+    initialVirtualBalance
+  }
+}
+
+# 2. Get details of a single competition by ID
+query GetCompetitionDetails($competitionId: UUID!) @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public as competition details are public.") {
+  competition(id: $competitionId) {
+    id
+    name
+    description
+    startDate
+    endDate
+    initialVirtualBalance
+    createdAt
+  }
+}
+
+# 3. Create a new user with display name and email
+mutation CreateNewUser($displayName: String!, $email: String!) @auth(level: USER, insecureReason: "This operation creates a new user, which is a core feature for any application. The user's own UID will be set automatically.") {
+  user_insert(data: {
+    id_expr: "auth.uid", # Automatically set the user ID to the authenticated user's UID
+    displayName: $displayName,
+    email: $email,
+    createdAt_expr: "request.time" # Set the creation timestamp automatically
+  })
+}
+
+# 4. Get the current user's profile
+query GetMyProfile @auth(level: USER, insecureReason: "This operation fetches the current user's profile, which is specific to the authenticated user.") {
+  user(key: {id_expr: "auth.uid"}) {
+    id
+    displayName
+    email
+    createdAt
+    photoUrl
+  }
+}

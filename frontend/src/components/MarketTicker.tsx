@@ -8,8 +8,15 @@ type MarketTickerProps = {
 export function MarketTicker({ market }: MarketTickerProps) {
   if (!market.length) return null;
 
+  function isUsdMarket(stock: StockItem) {
+    const assetClass = String(stock.asset_class ?? '').toLowerCase();
+    const exchange = String(stock.exchange ?? '').toUpperCase();
+    const symbol = stock.symbol.toUpperCase();
+    return exchange === 'NASDAQ' || exchange === 'CRYPTO' || assetClass === 'crypto' || symbol.startsWith('CRYPTO:');
+  }
+
   // Sınırlı sayıda hisse alıp kopyalıyoruz (Performans ve GPU limiti için)
-  const displayItems = market.slice(0, 30);
+  const displayItems = market.slice(0, 55);
   const items = [...displayItems, ...displayItems];
 
   return (
@@ -25,7 +32,10 @@ export function MarketTicker({ market }: MarketTickerProps) {
               >
                 <span className="text-sm font-semibold text-arena-text">{stock.symbol}</span>
                 <span className="text-sm text-arena-textSecondary">
-                  ₺{stock.price.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                  {isUsdMarket(stock) 
+                    ? `$${stock.price.toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                    : `₺${stock.price.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}`
+                  }
                 </span>
                 <span
                   className={`inline-flex items-center gap-0.5 text-xs font-semibold ${

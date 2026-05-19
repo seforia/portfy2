@@ -2,11 +2,13 @@ import type { DashboardData } from '../types';
 
 export const mockDashboard: DashboardData = {
   market: [
-    { symbol: 'THYAO', name: 'Türk Hava Yolları', sector: 'Ulaştırma', price: 304.4, changePct: 2.1, dayVolume: '18.2M' },
-    { symbol: 'ASELS', name: 'Aselsan', sector: 'Savunma', price: 88.3, changePct: 1.7, dayVolume: '11.4M' },
-    { symbol: 'BIMAS', name: 'BİM Mağazalar', sector: 'Perakende', price: 521.2, changePct: -0.8, dayVolume: '4.9M' },
-    { symbol: 'AKBNK', name: 'Akbank', sector: 'Bankacılık', price: 71.9, changePct: 0.6, dayVolume: '22.1M' },
-    { symbol: 'TUPRS', name: 'Tüpraş', sector: 'Enerji', price: 196.5, changePct: -1.4, dayVolume: '6.3M' },
+    { symbol: 'THYAO', name: 'Türk Hava Yolları', exchange: 'BIST', sector: 'Ulaştırma', price: 304.4, changePct: 2.1, dayVolume: '18.2M' },
+    { symbol: 'ASELS', name: 'Aselsan', exchange: 'BIST', sector: 'Savunma', price: 88.3, changePct: 1.7, dayVolume: '11.4M' },
+    { symbol: 'BIMAS', name: 'BİM Mağazalar', exchange: 'BIST', sector: 'Perakende', price: 521.2, changePct: -0.8, dayVolume: '4.9M' },
+    { symbol: 'AKBNK', name: 'Akbank', exchange: 'BIST', sector: 'Bankacılık', price: 71.9, changePct: 0.6, dayVolume: '22.1M' },
+    { symbol: 'TUPRS', name: 'Tüpraş', exchange: 'BIST', sector: 'Enerji', price: 196.5, changePct: -1.4, dayVolume: '6.3M' },
+    { symbol: 'AAPL', name: 'Apple Inc.', exchange: 'NASDAQ', sector: 'Technology', price: 214.3, changePct: 1.2, dayVolume: '52.4M' },
+    { symbol: 'NVDA', name: 'NVIDIA Corp.', exchange: 'NASDAQ', sector: 'Semiconductors', price: 988.1, changePct: 2.7, dayVolume: '38.2M' },
   ],
   holdings: [
     { symbol: 'THYAO', quantity: 180, averageCost: 287.1, currentPrice: 304.4 },
@@ -19,9 +21,42 @@ export const mockDashboard: DashboardData = {
     { id: 3, symbol: 'BIMAS', side: 'SELL', quantity: 40, price: 528.6, timestamp: 'Dün 10:05', emotionTag: 'Erken kar alma' },
   ],
   leaderboard: [
-    { rank: 1, name: 'AnkaraQuant', returnPct: 18.4, disciplineScore: 92, badge: 'En Disiplinli Yatırımcı' },
-    { rank: 2, name: 'IstanbulAlpha', returnPct: 16.1, disciplineScore: 87, badge: 'En İyi Çeşitlendirici' },
-    { rank: 3, name: 'BorsaArena_User', returnPct: 12.7, disciplineScore: 84, badge: 'Momentum Koşucusu' },
+    {
+      rank: 1,
+      name: 'AnkaraQuant',
+      returnPct: 18.4,
+      disciplineScore: 92,
+      badge: 'En Disiplinli Yatırımcı',
+      portfolio: ['THYAO','ASELS','AKBNK'],
+      holdings: [
+        { symbol: 'THYAO', quantity: 200, averageCost: 270.5, currentPrice: 304.4 },
+        { symbol: 'ASELS', quantity: 300, averageCost: 72.0, currentPrice: 88.3 },
+      ],
+    },
+    {
+      rank: 2,
+      name: 'IstanbulAlpha',
+      returnPct: 16.1,
+      disciplineScore: 87,
+      badge: 'En İyi Çeşitlendirici',
+      portfolio: ['AKBNK','TUPRS'],
+      holdings: [
+        { symbol: 'AKBNK', quantity: 500, averageCost: 65.0, currentPrice: 71.9 },
+        { symbol: 'TUPRS', quantity: 80, averageCost: 182.0, currentPrice: 196.5 },
+      ],
+    },
+    {
+      rank: 3,
+      name: 'BorsaArena_User',
+      returnPct: 12.7,
+      disciplineScore: 84,
+      badge: 'Momentum Koşucusu',
+      portfolio: ['BIMAS','THYAO'],
+      holdings: [
+        { symbol: 'BIMAS', quantity: 50, averageCost: 480.0, currentPrice: 521.2 },
+        { symbol: 'THYAO', quantity: 80, averageCost: 295.0, currentPrice: 304.4 },
+      ],
+    },
   ],
   insights: [
     { title: 'Panik Satış Eğilimi', description: 'Son işlemlerde düşüş sonrası acele satış eğilimi var. Karar süresini uzatman faydalı olabilir.', severity: 'high' },
@@ -62,5 +97,32 @@ export const mockDashboard: DashboardData = {
     gemini: { enabled: false, model: 'gemini-2.0-flash' },
     firebase: { enabled: false, projectId: null },
   },
+  aiCoach: {
+    portfolioValue: 100000,
+    pnl: 0,
+    returnPct: 0,
+    cash: 100000,
+    lastAnalysis: 'Henüz adım çalıştırılmadı. "Bir adım çalıştır" ile Gemini simülasyonunu başlat.',
+    lastPlanSource: 'demo',
+  },
   disclaimer: 'Bu platform yatırım tavsiyesi vermez. Yalnızca eğitim ve davranışsal farkındalık amaçlıdır.',
+  sessionId: 'demo-local',
+  displayName: null,
+  rates: { USDTRY: 32.0, EURTRY: 34.5, GBPTRY: 40.0, EURUSD: 0.92, GBPUSD: 0.79, XAUUSD: 2350.0, XAGUSD: 28.0 },
+  rateChanges24h: { USDTRY: 0.18, EURTRY: 0.12, GBPTRY: -0.08, EURUSD: -0.05, GBPUSD: 0.04, XAUUSD: 0.22, XAGUSD: 0.31 },
+  marketSummary: {
+    BIST: { label: 'BIST', price: 11245.32, changePct: -1.15, period: 'daily' },
+    NASDAQ: { label: 'NASDAQ', price: 18920.45, changePct: 0.63, period: 'daily' },
+  },
+  marketMeta: {
+    symbolCount: 5,
+    liveQuotes: 0,
+    apiSymbols: 0,
+    mode: 'demo',
+    symbolsFile: '',
+    lastUpdatedAt: new Date().toISOString(),
+    liveCoverage: 0,
+    isLive: false,
+    staleWarning: true,
+  },
 };

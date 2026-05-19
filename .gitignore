@@ -9,10 +9,20 @@ venv/
 node_modules/
 dist/
 .vite/
+.tsbuild/
+*.tsbuildinfo
 
 # Environment
 .env
 .env.*
+!.env.example
+
+# Local runtime output
+*.log
+.tmp_pkg/
+.opencode/
+backend/app/data/*_snapshots.json
+backend/app/data/*.corrupted
 
 # OS
 Thumbs.db
